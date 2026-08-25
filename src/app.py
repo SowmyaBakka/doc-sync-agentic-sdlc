@@ -25,6 +25,7 @@ import logging
 from flask import Flask
 from src.config.config import Config, validate_config, ConfigError
 from src.database import initialize_database
+from src.api.error_handlers import register_error_handlers
 
 # Configure logging
 logging.basicConfig(
@@ -105,7 +106,11 @@ def create_app(config: Config = None) -> Flask:
         logger.error(f"Database initialization failed: {e}")
         raise
 
-    # Step 4: Register blueprints (routes added in later tasks)
+    # Step 4: Register error handlers
+    logger.info("Registering error handlers")
+    register_error_handlers(app)
+
+    # Step 5: Register blueprints (routes added in later tasks)
     # Note: Blueprints will be registered here when implemented in TASK-14 and TASK-15
     # Example: app.register_blueprint(api_blueprint, url_prefix='/api')
     logger.info("Blueprint registration ready (no blueprints yet)")
