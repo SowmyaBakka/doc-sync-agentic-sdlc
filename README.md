@@ -91,3 +91,219 @@ docs/                            generated SDLC artifacts land here
 docs/.gates/                     checkgate verdict files land here
 src/, tests/                     the actual tool implementation lands here
 ```
+
+---
+
+# User Registration and Login API
+
+A REST API for user registration and authentication with JWT token generation, built as the capstone project for the Agentic SDLC workflow.
+
+## Features
+
+- User registration with username, email, and password
+- Password hashing with bcrypt (work factor 12)
+- Email and username uniqueness enforcement (case-insensitive)
+- User login with email and password
+- JWT token generation with 1-hour expiration
+- Comprehensive input validation
+- Standardized JSON error responses
+- SQLite database with automatic schema initialization
+
+## Requirements
+
+- Python 3.11+
+- pip (Python package installer)
+
+## Installation
+
+1. **Clone the repository** (if not already done):
+   ```bash
+   git clone <repository-url>
+   cd doc-sync-agentic-sdlc
+   ```
+
+2. **Install dependencies**:
+   ```bash
+   pip install -r requirements.txt
+   ```
+
+3. **Set up environment variables**:
+   
+   Copy the example environment file and configure it:
+   ```bash
+   cp .env.example .env
+   ```
+   
+   Edit `.env` and set the required variables:
+   ```
+   JWT_SECRET_KEY=<your-secret-key-minimum-32-characters-long>
+   BCRYPT_WORK_FACTOR=12
+   DATABASE_PATH=./app.db
+   FLASK_ENV=development
+   ```
+   
+   **IMPORTANT:** Generate a secure random secret key for `JWT_SECRET_KEY` (minimum 32 characters). Example:
+   ```bash
+   python -c "import secrets; print(secrets.token_urlsafe(32))"
+   ```
+
+4. **Initialize the database**:
+   
+   The database schema is automatically created on first application startup. No manual initialization needed.
+
+## Running the Application
+
+### Development Server
+
+For local development and testing:
+
+```bash
+python run.py
+```
+
+The API will be available at `http://localhost:5000`
+
+### Production Deployment
+
+For production or demo environments, use Gunicorn:
+
+```bash
+gunicorn -c gunicorn.conf.py "src.app:create_app()"
+```
+
+The API will be available at `http://localhost:8000` (or the configured bind address)
+
+**Note:** For production deployment, see [DEPLOYMENT.md](DEPLOYMENT.md) for the complete deployment checklist.
+
+## API Endpoints
+
+### POST /api/register
+
+Register a new user.
+
+**Request Body:**
+```json
+{
+  "username": "johndoe",
+  "email": "john@example.com",
+  "password": "SecurePass123"
+}
+```
+
+**Success Response (201 Created):**
+```json
+{
+  "user_id": 1,
+  "username": "johndoe",
+  "email": "john@example.com",
+  "created_at": "2026-08-23T14:30:00Z"
+}
+```
+
+**Error Responses:**
+- `400 MISSING_FIELD`: Required field missing
+- `400 INVALID_USERNAME`: Username validation fails (must be 3-20 alphanumeric characters or underscores)
+- `400 INVALID_EMAIL`: Email validation fails
+- `400 INVALID_PASSWORD`: Password validation fails (must be 8+ chars with letter and digit)
+- `409 USERNAME_EXISTS`: Username already taken
+- `409 EMAIL_EXISTS`: Email already registered
+
+### POST /api/login
+
+Authenticate a user and receive a JWT token.
+
+**Request Body:**
+```json
+{
+  "email": "john@example.com",
+  "password": "SecurePass123"
+}
+```
+
+**Success Response (200 OK):**
+```json
+{
+  "token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...",
+  "user_id": 1,
+  "username": "johndoe",
+  "expires_at": "2026-08-23T15:30:00Z"
+}
+```
+
+**Error Responses:**
+- `400 MISSING_FIELD`: Required field missing
+- `401 INVALID_CREDENTIALS`: Invalid email or password
+
+**Error Response Format:**
+
+All error responses follow this format:
+```json
+{
+  "error": "Human-readable error message",
+  "code": "MACHINE_READABLE_CODE"
+}
+```
+
+## Testing
+
+Run the test suite:
+
+```bash
+# Run all tests
+pytest
+
+# Run with coverage
+pytest --cov=src
+
+# Run only unit tests
+pytest tests/unit/
+
+# Run only integration tests
+pytest tests/integration/
+
+# Run specific test file
+pytest tests/integration/test_registration_api.py -v
+```
+
+## Architecture
+
+The application follows a layered architecture:
+
+- **API Layer** (`src/api/`): Flask routes and error handlers
+- **Service Layer** (`src/services/`): Business logic (registration, authentication)
+- **Repository Layer** (`src/repositories/`): Data access (UserRepository)
+- **Models** (`src/models/`): Data structures and DTOs
+- **Utilities** (`src/utils/`): Validation, password hashing, JWT generation
+- **Configuration** (`src/config/`): Environment variable loading and validation
+
+For detailed architecture documentation, see [docs/architecture.md](docs/architecture.md)
+
+## Security
+
+- Passwords are hashed with bcrypt (work factor 12) before storage
+- JWT tokens are signed with HS256 algorithm
+- All database queries use parameterized statements (SQL injection prevention)
+- Input validation on all user inputs
+- Case-insensitive email/username uniqueness prevents duplicate accounts
+- Combined error messages prevent username enumeration attacks
+- Stack traces never exposed in error responses
+
+## Known Limitations
+
+- **Concurrency:** SQLite supports up to 50 concurrent requests. For production scale, migrate to PostgreSQL.
+- **Rate Limiting:** Not implemented. Consider adding rate limiting middleware for production.
+- **Token Refresh:** No token refresh mechanism. Tokens expire after 1 hour.
+- **Audit Logging:** No audit trail for registration/login events.
+
+For future enhancements, see [docs/architecture.md](docs/architecture.md) Section 13.
+
+## License
+
+This project is a capstone exercise for the Agentic SDLC workflow demonstration.
+
+## Documentation
+
+- [Requirements](docs/requirements.md) - Functional and non-functional requirements
+- [Architecture](docs/architecture.md) - System architecture and design decisions
+- [Implementation Plan](docs/impl-plan.md) - Task breakdown and dependencies
+- [Deployment Guide](DEPLOYMENT.md) - Production deployment checklist
