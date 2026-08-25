@@ -110,10 +110,11 @@ def create_app(config: Config = None) -> Flask:
     logger.info("Registering error handlers")
     register_error_handlers(app)
 
-    # Step 5: Register blueprints (routes added in later tasks)
-    # Note: Blueprints will be registered here when implemented in TASK-14 and TASK-15
-    # Example: app.register_blueprint(api_blueprint, url_prefix='/api')
-    logger.info("Blueprint registration ready (no blueprints yet)")
+    # Step 5: Register blueprints
+    from src.api.routes import api_blueprint
+    logger.info("Registering API blueprint")
+    app.register_blueprint(api_blueprint)
+    logger.info("API blueprint registered successfully")
 
     logger.info("Application initialization complete")
     return app
