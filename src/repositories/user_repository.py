@@ -15,23 +15,13 @@ from typing import Optional
 
 from src.database import get_connection
 from src.models.user import User
+from src.exceptions import (
+    UsernameExistsError,
+    EmailExistsError,
+    DatabaseUnavailableError
+)
 
 logger = logging.getLogger(__name__)
-
-
-class UsernameExistsError(Exception):
-    """Raised when attempting to create a user with an existing username."""
-    pass
-
-
-class EmailExistsError(Exception):
-    """Raised when attempting to create a user with an existing email."""
-    pass
-
-
-class DatabaseUnavailableError(Exception):
-    """Raised when the database is temporarily unavailable (SQLITE_BUSY)."""
-    pass
 
 
 class UserRepository:
